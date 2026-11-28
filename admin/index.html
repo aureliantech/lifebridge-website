@@ -146,7 +146,14 @@
   .evs-ad li.ev-live .sum{color:var(--canal);font-weight:600}.evs-ad li.ev-warn .sum{color:#A32A1B;font-weight:600}
   .evs-ad .more .fields{margin-top:-8px}.evs-ad .more .fld label{margin-top:14px}.evs-ad .more input,.evs-ad .more select{background:#fff}
   .evs-ad .more .rm{margin-top:16px}
-  .conn{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-2);white-space:nowrap}.conn i{width:8px;height:8px;border-radius:50%;background:#2E9B63}.conn .txt{font-size:14.5px}.conn:has(#signout[hidden]){display:none}
+  .conn{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-2);white-space:nowrap}.conn i{width:8px;height:8px;border-radius:50%;background:#2E9B63}body:has(#signout[hidden]) .conn{display:none}
+  .discon{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-top:clamp(40px,5vw,64px);padding-top:20px;border-top:1px solid var(--rule)}.discon p{font-size:14.5px;color:var(--ink-2)}.discon p b{display:block;color:var(--ink);font-weight:650}
+  .discon button{font:inherit;font-size:14.5px;font-weight:600;background:none;border:0;padding:0;color:var(--ink-2);text-decoration:underline;text-underline-offset:4px;cursor:pointer}.discon button:hover{color:#A32A1B}
+  @media (max-width:700px){.discon{margin-bottom:90px}}
+  .dc{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));box-shadow:0 30px 80px rgba(11,39,51,.35);color:var(--ink)}.dc::backdrop{background:rgba(11,39,51,.55)}.dc form{padding:28px;display:grid;gap:12px}
+  .dc h2{font-size:24px;font-stretch:88%;letter-spacing:-.02em;line-height:1.15}.dc p{font-size:15.5px;color:var(--ink-2)}.dc p b{color:#A32A1B}.dc label{font-size:14.5px;font-weight:500;margin-top:6px}
+  .dc input{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid rgba(11,39,51,.28);letter-spacing:.04em}.dc input:focus-visible,.dc button:focus-visible,.discon button:focus-visible{outline:3px solid var(--bridge);outline-offset:2px}
+  .dc-b{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:8px}.dc-go{font:inherit;font-weight:650;font-size:15.5px;border:0;border-radius:999px;padding:12px 18px;background:#A32A1B;color:#fff;cursor:pointer}.dc-go:disabled{background:rgba(11,39,51,.1);color:rgba(11,39,51,.45);cursor:default}
   .dock #status{margin-right:auto}
   @media (max-width:700px){.conn{order:3;width:100%}}
   .dock-btns{display:flex;gap:10px;align-items:center;flex:none}.dock .btn.line{background:#fff}
@@ -186,7 +193,7 @@
           <li>Under Repository permissions, set Contents to Read and write. Nothing else is needed.</li>
           <li>Copy the token and paste it above.</li>
         </ol>
-        <p style="margin-top:10px">The token is kept in this browser on this device only. Use Disconnect to remove it.</p>
+        <p style="margin-top:10px">The token is kept in this browser on this device only. Disconnect this device, at the bottom of the page, removes it.</p>
       </details>
     </form>
   </section>
@@ -239,11 +246,21 @@
     </div>
   </section>
 
+  <div class="discon" id="signout" hidden><p><b>Website connection</b>This device is connected, and Publish needs it to stay that way.</p><button type="button" id="discon-open">Disconnect this device</button></div>
 </div></main>
+
+<dialog class="dc" id="dc" aria-labelledby="dc-h"><form method="dialog" id="dc-form">
+  <h2 id="dc-h">Disconnect this device?</h2>
+  <p>Nobody can publish from this device until it is connected again with the access token. The website itself stays as it is.</p>
+  <p id="dc-dirty" hidden><b>Your unpublished changes will be lost.</b></p>
+  <label for="dc-in">Type <b>DISCONNECT</b> to confirm</label>
+  <input id="dc-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <div class="dc-b"><button class="btn" type="button" id="dc-keep">Keep connected</button><button type="submit" class="dc-go" id="dc-go" disabled>Disconnect</button></div>
+</form></dialog>
 
 <div class="dock" id="dock" hidden><div class="wrap">
   <p id="status" role="status">No changes yet.</p>
-  <span class="conn"><i aria-hidden="true"></i>Connected to the website <button class="txt" type="button" id="signout" hidden>Disconnect</button></span>
+  <span class="conn"><i aria-hidden="true"></i>Connected to the website</span>
   <span class="dock-btns"><button class="btn line" type="button" id="to-signin" hidden style="display:none">Connect</button>
   <button class="btn" type="button" id="publish" disabled>Publish</button></span>
 </div></div>
@@ -673,10 +690,11 @@
       var n=new Date(); status('Published at '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'. The website catches up within a few minutes.','ok'); ui={}; render();
     }).catch(function(e){ status(e.message,'bad'); $('publish').disabled=false; });
   });
-  $('signout').addEventListener('click',function(){
-    if(dirty()&&!confirm('You have changes that are not published. Sign out anyway?')) return;
-    localStorage.removeItem(KEY); cfg=null; $('token').value=''; look();
-  });
+  var DC=$('dc');
+  $('discon-open').addEventListener('click',function(){ $('dc-in').value=''; $('dc-go').disabled=true; $('dc-dirty').hidden=!dirty(); DC.showModal(); $('dc-in').focus(); });
+  $('dc-in').addEventListener('input',function(){ $('dc-go').disabled=this.value.trim().toUpperCase()!=='DISCONNECT' });
+  $('dc-keep').addEventListener('click',function(){ DC.close() });
+  $('dc-form').addEventListener('submit',function(e){ e.preventDefault(); if($('dc-go').disabled) return; DC.close(); localStorage.removeItem(KEY); cfg=null; $('token').value=''; look(); });
   $('setup-form').addEventListener('submit',function(e){
     e.preventDefault();
     cfg={owner:$('owner').value.trim(),repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main',token:$('token').value.trim()};

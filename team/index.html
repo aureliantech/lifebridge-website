@@ -17,6 +17,13 @@ body{background:var(--mist);min-height:100vh;margin:0}
 .a-main{padding:clamp(28px,4vw,56px) 0 80px}.a-main h1{font-size:clamp(32px,4vw,52px)}.a-main .sub{margin-top:12px;color:var(--ink-2);max-width:40em}
 .vp-ic{width:44px;height:44px;border-radius:12px;background:var(--mist);color:var(--canal);display:grid;place-items:center;flex:none}.vp-ic svg{width:22px;height:22px}
 .t-card{background:#fff;border-radius:14px;padding:clamp(20px,2.6vw,32px);box-shadow:0 1px 0 var(--rule)}
+.si{min-height:calc(100vh - 260px);min-height:calc(100dvh - 260px);display:grid;place-items:center}.si[hidden]{display:none}
+.si-c{width:min(440px,100%);background:#fff;border-radius:20px;padding:clamp(28px,4vw,44px);text-align:center;box-shadow:0 1px 0 var(--rule),0 24px 60px rgba(11,39,51,.10)}
+.si-m{display:block;width:64px;height:64px;border-radius:50%;margin:0 auto 20px;object-fit:cover}.si-m.ic{display:grid;place-items:center;background:var(--mist);color:var(--canal)}.si-m.ic svg{width:30px;height:30px}
+.a-main .si-c h1{font-size:clamp(28px,3.2vw,36px);line-height:1.08}.si-s{color:var(--ink-2);margin-top:8px;font-size:16.5px}.si-s b{color:var(--ink);overflow-wrap:anywhere}
+.si-c label{display:block;text-align:left;font-weight:600;font-size:15px;margin:28px 0 8px}.si-c input{width:100%;height:54px;border-radius:12px;border:1.5px solid rgba(11,39,51,.3);padding:0 16px;font:inherit;color:var(--ink);background:#fff}
+.si-c input:focus-visible{outline:3px solid var(--bridge);outline-offset:2px}.si-c .btn{display:block;width:100%;margin-top:14px;border:0;cursor:pointer;font:inherit;font-weight:700;text-align:center}.si-c #magic{margin-top:28px}
+.si-h,.si-s,.si-c .t-err{text-wrap:balance}.si-h{color:var(--ink-2);font-size:14.5px;margin-top:18px}.si-h a{color:var(--ink);font-weight:600}.si-c .t-err{margin-top:14px}
 .t-narrow{max-width:520px;margin-top:clamp(24px,3vw,40px)}
 .t-card label{display:block;font-weight:600;font-size:15.5px;margin:0 0 8px}
 .t-card input[type=email],.t-card input[type=text],.t-card select{width:100%;height:52px;border-radius:10px;border:1.5px solid rgba(11,39,51,.3);padding:0 14px;font:inherit;color:var(--ink);background:#fff}
@@ -101,10 +108,10 @@ body{background:var(--mist);min-height:100vh;margin:0}
   <nav class="t-nav" id="tnav" aria-label="Team pages" hidden></nav><span class="sp"></span><div class="t-ac" id="tac" hidden></div>
 </div></header>
 <main class="a-main"><div class="wrap">
-<section id="v-signin" hidden><h1>LifeBridge team</h1><p class="sub">For admins and volunteers. Enter your email and we&rsquo;ll send you a link to sign in.</p>
-  <form class="t-card t-narrow" id="f-in"><label for="em">Your email</label><input id="em" type="email" required autocomplete="email" placeholder="you@example.com"><button class="btn" type="submit">Email me a sign-in link</button><p class="t-hint">There is no password. Only approved people can sign in.</p></form></section>
-<section id="v-sent" hidden><h1>Check your email</h1><p class="sub">We&rsquo;ve sent a sign-in link to <b id="sent-to"></b>. It works once and expires in 15 minutes.</p>
-  <div class="t-card t-narrow"><p style="font-weight:650">Opened the link?</p><button class="btn" type="button" id="magic">Continue</button><p class="t-err" id="in-err" hidden>That email isn&rsquo;t on the approved list. Ask an admin to add you.</p><p class="t-hint"><a class="t-back" href="#" id="again" style="margin:0">Use a different email</a></p></div></section>
+<section id="v-signin" class="si" hidden><form class="si-c" id="f-in"><img class="si-m" src="../assets/img/logo.png" alt="" width="64" height="64"><h1>LifeBridge team</h1><p class="si-s">For admins and volunteers.</p>
+  <label for="em">Your email</label><input id="em" type="email" required autocomplete="email" placeholder="you@example.com"><button class="btn" type="submit">Email me a sign-in link</button><p class="si-h">There is no password. Only approved people can sign in.</p></form></section>
+<section id="v-sent" class="si" hidden><div class="si-c"><span class="si-m ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></span><h1>Check your email</h1><p class="si-s">We&rsquo;ve sent a sign-in link to <b id="sent-to"></b>. It works once and expires in 15 minutes.</p>
+  <button class="btn" type="button" id="magic">I&rsquo;ve opened the link</button><p class="t-err" id="in-err" hidden>That email isn&rsquo;t on the approved list. Ask an admin to add you.</p><p class="si-h"><a href="#" id="again">Use a different email</a></p></div></section>
 <section id="v-hub" hidden><h1 id="hello">LifeBridge team</h1><p class="sub">What do you want to do?</p>
   <div class="t-split">
     <div class="t-sec"><p class="t-lab">Admin</p><div class="t-stack">
@@ -157,18 +164,19 @@ body{background:var(--mist);min-height:100vh;margin:0}
   var IMG='../assets/img/vol/', CHAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a7.500 7.500 0 0 1-11 6.600L4.500 20l1.300-4A7.500 7.500 0 1 1 20 12z"/></svg>';
   var FREQ=[[1,'Every week'],[2,'Every 2 weeks'],[4,'Every 4 weeks'],[6,'Every 6 weeks'],[8,'Every 8 weeks'],[13,'Every 3 months'],[26,'Every 6 months']];
   var GROUPS=[{name:'Google Business Profile',logos:['google.png'],link:1,tasks:[['g1','Reply to new reviews',1],['g2','Ask for reviews',6],['g3','Add new photos',13],['g4','Check the hours',4]]},
-    {name:'Instagram, Facebook, TikTok',logos:['instagram.svg','facebook.png','tiktok.png'],tasks:[['s1','This week’s post',1],['s2','Reply to messages and comments',1]]},
-    {name:'Weekly email',logos:['mailchimp.svg'],tasks:[['e1','Send the weekly email',1,'Every Thursday']]},
+    {name:'Instagram, Facebook, TikTok',logos:['instagram.svg','facebook.png','tiktok.png'],tasks:[['s1','This week’s post',1,null,'The next post'],['s2','Reply to messages and comments',1]]},
+    {name:'Weekly email',alt:'Email',logos:['mailchimp.svg'],tasks:[['e1','Send the weekly email',1,'Every Thursday','Send the email']]},
     {name:'Sunday guests',tasks:[['u1','Text first-time guests',1,'Every Sunday']]},
     {name:'Linktree',logos:['linktree.png'],tasks:[['l1','Check the links',4]]}], tk=T.tasks(), ddOpen=null;
   var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
   function every(v){var n=parseInt(tk['vol.'+v[0]+'.every'],10);return n>=1&&n<=52?n:v[2]}
   function flabel(v,n){return n===1&&v[3]?v[3]:(FREQ.filter(function(f){return f[0]===n})[0]||[0,'Every '+n+' weeks'])[1]}
+  function tn(v,n){return v[4]&&n!==1?v[4]:v[1]}
   function group(g){
-    var h='<div class="m-gp"><div class="m-gh"><span class="m-lg">'+(g.logos?g.logos.map(function(f){return '<img src="'+IMG+f+'" alt="">'}).join(''):'<span class="m-gi">'+CHAT+'</span>')+'</span><b>'+g.name+'</b></div>';
+    var h='<div class="m-gp"><div class="m-gh"><span class="m-lg">'+(g.logos?g.logos.map(function(f){return '<img src="'+IMG+f+'" alt="">'}).join(''):'<span class="m-gi">'+CHAT+'</span>')+'</span><b>'+(g.alt&&every(g.tasks[0])!==1?g.alt:g.name)+'</b></div>';
     g.tasks.forEach(function(v){var off=tk['vol.'+v[0]+'.on']==='off', n=every(v), open=ddOpen===v[0];
-      h+='<div class="m-tk'+(off?' off':'')+'"><label class="m-sw"><input type="checkbox" data-on="'+v[0]+'"'+(off?'':' checked')+' aria-label="'+esc(v[1])+'"><span></span></label><b>'+esc(v[1])+'</b>'+
-        '<div class="m-dd'+(open?' open':'')+'" data-dd="'+v[0]+'"><button type="button" class="m-ddb" aria-haspopup="listbox" aria-expanded="'+open+'" aria-label="How often: '+esc(v[1])+', '+flabel(v,n)+'"'+(off?' disabled':'')+'><span>'+flabel(v,n)+'</span>'+CHEV+'</button>'+
+      h+='<div class="m-tk'+(off?' off':'')+'"><label class="m-sw"><input type="checkbox" data-on="'+v[0]+'"'+(off?'':' checked')+' aria-label="'+esc(tn(v,n))+'"><span></span></label><b>'+esc(tn(v,n))+'</b>'+
+        '<div class="m-dd'+(open?' open':'')+'" data-dd="'+v[0]+'"><button type="button" class="m-ddb" aria-haspopup="listbox" aria-expanded="'+open+'" aria-label="How often: '+esc(tn(v,n))+', '+flabel(v,n)+'"'+(off?' disabled':'')+'><span>'+flabel(v,n)+'</span>'+CHEV+'</button>'+
         '<ul class="m-ddm" role="listbox" aria-label="How often"'+(open?'':' hidden')+'>'+FREQ.map(function(f){return '<li role="option" tabindex="-1" data-v="'+f[0]+'" aria-selected="'+(f[0]===n)+'"><span>'+flabel(v,f[0])+(f[0]===v[2]?' <i>Usual</i>':'')+'</span>'+TICK+'</li>'}).join('')+'</ul></div></div>'});
     if(g.link) h+='<div class="m-rv"><label for="vr">Review link to send the congregation</label><input id="vr" type="text" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://"><p class="t-err" id="vr-err" hidden>A link starts with https:// and has no spaces.</p></div>';
     return h+'</div>';

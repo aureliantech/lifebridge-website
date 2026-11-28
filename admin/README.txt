@@ -39,6 +39,6 @@ Contact form and LifeGroup sign-up
 - Both forms email pastor@lifebridgeic.com through FormSubmit (formsubmit.co), a free
   form-to-email service. No account is needed.
 - One-time activation: the first message sent from the live site makes FormSubmit email
-  that inbox a link. Until the pastor clicks it, messages are not delivered.
+  that inbox a link. Until someone with access to that inbox clicks it, messages are not delivered.
 - The receiving address can be changed under Site details > Messages from the website.
   A new address needs the same one-time activation.
