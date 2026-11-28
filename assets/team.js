@@ -10,7 +10,23 @@
   function me(){var e='';try{e=localStorage.getItem(MK)||''}catch(x){}return e?find(e):null}
   var VK='lifebridge-team-tasks';
   function tasks(){var o={};try{var j=JSON.parse(localStorage.getItem(VK)||'null'); if(j&&typeof j==='object') Object.keys(j).forEach(function(k){if(/^vol\.[\w.]+$/.test(k)&&typeof j[k]==='string') o[k]=j[k].slice(0,500)})}catch(e){} return o}
+  // every N weeks, and for weekly tasks the weekday they become due (0 = Sunday)
+  var SCHED={g1:[1],g2:[6],g3:[13],g4:[4],s1:[1],s2:[1],e1:[1,4],u1:[1,0],l1:[4]};
+  function dueCount(){
+    var log=[],S=tasks(),D=86400000,n=0;
+    try{var j=JSON.parse(localStorage.getItem('lifebridge-volunteer')||'null'); if(j&&Array.isArray(j.log)) log=j.log}catch(e){}
+    var dn=function(ts){return Math.floor((ts-5*3600000)/D)}, today=dn(Date.now()), wd=((today+4)%7+7)%7, ws=today-wd;
+    Object.keys(SCHED).forEach(function(id){
+      if(S['vol.'+id+'.on']==='off') return;
+      var ev=parseInt(S['vol.'+id+'.every'],10); if(!(ev>=1&&ev<=52)) ev=SCHED[id][0];
+      var last=null; for(var i=log.length-1;i>=0;i--) if(log[i]&&log[i].t===id&&typeof log[i].at==='number'){last=log[i].at;break}
+      if(ev===1){ if(last!==null&&dn(last)>=ws) return; if(SCHED[id][1]!=null&&wd<SCHED[id][1]) return; n++; }
+      else if(last===null||today>=dn(last)+ev*7) n++;
+    });
+    return n;
+  }
   w.Team={
+    dueCount:dueCount,
     tasks:tasks, saveTasks:function(o){try{localStorage.setItem(VK,JSON.stringify(o))}catch(e){}},
     people:people, find:find, me:me,
     save:function(p){try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){}},
