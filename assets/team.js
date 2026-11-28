@@ -35,7 +35,23 @@
     first:function(p){return p?p.name.split(' ')[0]:''},
     // Sends anyone who is not signed in (or not an admin, where that is needed) back to the team page.
     guard:function(home,admin){var m=me(); if(!m){location.replace(home);return null} if(admin&&m.role!=='admin'){location.replace(home);return null} return m},
-    head:function(m,home){var a=document.getElementById('me'),o=document.getElementById('out'); if(a){a.textContent=m.email;a.hidden=false} if(o){o.hidden=false;o.addEventListener('click',function(){w.Team.signOut(home)})}
-      [].forEach.call(document.querySelectorAll('[data-admin]'),function(x){x.hidden=m.role!=='admin'})}
+    // Draws the header: tabs for the pages this person can open, and a button with their name that holds Sign out.
+    head:function(m,home,cur){
+      var d=document, nav=d.getElementById('tnav'), ac=d.getElementById('tac'); if(!nav||!ac) return;
+      var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+      var tabs=[['tasks','Volunteer tasks',home+'../volunteer/']]; if(m.role==='admin') tabs.push(['site','Update the website',home+'../admin/'],['people','Manage volunteers',home+'#people']);
+      nav.innerHTML=tabs.map(function(x){return '<a href="'+x[2]+'"'+(x[0]===cur?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join(''); nav.hidden=false; var on=nav.querySelector('[aria-current]'); if(on) nav.scrollLeft=Math.max(0,on.offsetLeft-nav.offsetLeft-10);
+      var ini=m.name.split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x[0].toUpperCase()}).join('');
+      if(!ac.firstChild){
+        ac.innerHTML='<button type="button" class="t-acb" aria-haspopup="true" aria-expanded="false" aria-label="Your account"><span class="t-av">'+esc(ini)+'</span><span class="nm">'+esc(w.Team.first(m))+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+          '<div class="t-mn" hidden><div class="t-mn-me"><span class="t-av lg">'+esc(ini)+'</span><div><b>'+esc(m.name)+'</b><small>'+esc(m.email)+'</small><i>'+(m.role==='admin'?'Admin':'Volunteer')+'</i></div></div><button type="button" class="t-mn-i" data-out>Sign out</button></div>';
+        var b=ac.querySelector('.t-acb'), mn=ac.querySelector('.t-mn'), set=function(o){b.setAttribute('aria-expanded',o); mn.hidden=!o};
+        b.addEventListener('click',function(){set(mn.hidden)});
+        d.addEventListener('click',function(e){ if(!ac.contains(e.target)) set(false) });
+        d.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mn.hidden){ set(false); b.focus() } });
+        ac.querySelector('[data-out]').addEventListener('click',function(){w.Team.signOut(home)});
+      }
+      ac.hidden=false;
+    }
   };
 })(window);

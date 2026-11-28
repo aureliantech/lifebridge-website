@@ -9,6 +9,7 @@
 <link rel="icon" type="image/jpeg" href="../favicon.jpg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/team.css">
 <style>
   body{background:var(--mist);min-height:100vh}
   .a-head{background:var(--ink);color:#fff}
@@ -116,7 +117,15 @@
   textarea{width:100%;min-height:84px;border-radius:10px;border:1.5px solid rgba(11,39,51,.3);padding:12px 14px;font:inherit;color:var(--ink);background:#fff;resize:vertical}
   textarea:focus{outline:3px solid var(--bridge);outline-offset:1px;border-color:var(--ink)}
   .caution{margin-top:16px;font-size:14.5px;color:var(--ink-2)}
-  .undo{margin-top:20px}
+  .undo{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+  .chg{position:relative}
+  .chg-b{font:inherit;font-size:14.5px;color:var(--ink-2);background:none;border:0;padding:4px 0;cursor:help;border-bottom:1px dotted rgba(11,39,51,.45)}
+  .chg-b:focus-visible{outline:3px solid var(--bridge);outline-offset:3px}
+  .chg-pop{position:absolute;left:0;bottom:calc(100% + 10px);z-index:25;width:max-content;max-width:min(420px,78vw);margin:0;padding:8px;list-style:none;background:var(--ink);color:#fff;border-radius:12px;box-shadow:0 14px 34px rgba(11,39,51,.3);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .14s,transform .14s,visibility .14s}
+  .chg:hover .chg-pop,.chg:focus-within .chg-pop{opacity:1;visibility:visible;transform:none}
+  .chg-pop li{padding:8px 10px}.chg-pop li + li{border-top:1px solid rgba(255,255,255,.16)}
+  .chg-pop b{display:block;font-size:14px;font-weight:650}.chg-pop span{display:block;font-size:13.5px;opacity:.82;margin-top:2px;overflow-wrap:anywhere}
+  @media (prefers-reduced-motion:reduce){.chg-pop{transition:none}}
   .a-head .me{font-size:14.5px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   @media (max-width:760px){.a-head .me{display:none}}
   .a-head a.q,.a-head button.q{white-space:nowrap}.a-head .brand{margin-right:auto}
@@ -130,6 +139,9 @@
   .evs-ad li.ev-live .sum{color:var(--canal);font-weight:600}.evs-ad li.ev-warn .sum{color:#A32A1B;font-weight:600}
   .evs-ad .more .fields{margin-top:-8px}.evs-ad .more .fld label{margin-top:14px}.evs-ad .more input,.evs-ad .more select{background:#fff}
   .evs-ad .more .rm{margin-top:16px}
+  .conn{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-2);white-space:nowrap}.conn i{width:8px;height:8px;border-radius:50%;background:#2E9B63}.conn .txt{font-size:14.5px}.conn:has(#signout[hidden]){display:none}
+  .dock #status{margin-right:auto}
+  @media (max-width:700px){.conn{order:3;width:100%}}
   .dock-btns{display:flex;gap:10px;align-items:center;flex:none}.dock .btn.line{background:#fff}
   .row-btns{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
   @media (max-width:560px){.dock .wrap{flex-wrap:wrap}.dock-btns{width:100%;justify-content:flex-end}}
@@ -138,11 +150,8 @@
 </head>
 <body>
 <header class="a-head"><div class="wrap">
-  <a class="brand" href="../" aria-label="LifeBridge International Church, home"><img src="../assets/img/logo.png" width="40" height="40" alt=""><span><b>LifeBridge</b><span>Website updates</span></span></a>
-  <a class="q" href="../team/">Team home</a>
-  <span class="me" id="me" hidden></span>
-  <button class="q" type="button" id="out" hidden>Sign out</button>
-  <button class="q" type="button" id="signout" hidden>Disconnect</button>
+  <a class="brand" href="../team/" aria-label="LifeBridge team, home"><img src="../assets/img/logo.png" width="40" height="40" alt=""><span><b>LifeBridge</b><span>Team</span></span></a>
+  <nav class="t-nav" id="tnav" aria-label="Team pages" hidden></nav><span class="sp"></span><div class="t-ac" id="tac" hidden></div>
 </div></header>
 
 <main class="a-main"><div class="wrap">
@@ -189,7 +198,6 @@
     <div class="pv" aria-live="polite">
       <span class="pv-l">Preview of the banner at the top of every page</span>
       <div class="pv-bar"><p><span class="pv-skip" id="pv-skip" hidden></span>Next service: <b id="pv-next">…</b></p><p class="pv-note" id="pv-note" hidden></p></div>
-      <p class="pv-m">Latest message: <b id="see-msg">…</b></p>
     </div>
 
     <div class="agrid">
@@ -227,6 +235,7 @@
 
 <div class="dock" id="dock" hidden><div class="wrap">
   <p id="status" role="status">No changes yet.</p>
+  <span class="conn"><i aria-hidden="true"></i>Connected to the website <button class="txt" type="button" id="signout" hidden>Disconnect</button></span>
   <span class="dock-btns"><button class="btn line" type="button" id="to-signin" hidden style="display:none">Connect</button>
   <button class="btn" type="button" id="publish" disabled>Publish</button></span>
 </div></div>
@@ -415,8 +424,6 @@
     if(!u){ st.textContent='No link set. The site plays the newest upload on the YouTube channel on its own.'; }
     else if(!id){ st.textContent='That does not look like a YouTube video link. Copy it from the address bar or the Share button on the video.'; st.className='state bad'; }
     else { st.textContent=''; $('msg-img').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; $('msg-open').href='https://www.youtube.com/watch?v='+id; }
-    $('see-msg').textContent=!u?'Newest upload on the channel (automatic)':(id?'The video you linked':'Link needs fixing');
-    $('see-msg').className=(u&&!id)?'warn':'';
     // weeks
     var next=null, now=new Date(), list=[];
     weeks.forEach(function(sun,i){
@@ -446,7 +453,7 @@
     // site details
     var errs=siteErrors(), changed=Object.keys(cleanSite(cur.site)).filter(function(k){return !/^ev\d\./.test(k)}).length;
     GROUPS.forEach(function(g){
-      var box=$('g-'+g.id), nset=0, nbad=0;
+      var box=$('g-'+g.id), nset=0, nbad=0, rec=[];
       g.fields.forEach(function(f){
         if(!f.k) return;
         var el=$('f-'+f.k), wrap=el.parentNode, raw=(f.k in cur.site)?cur.site[f.k]:null, e=raw&&raw.trim()?problem(f.k,raw):'';
@@ -455,8 +462,11 @@
         wrap.classList.toggle('set',isSet&&!e); wrap.classList.toggle('bad',!!e);
         wrap.querySelector('.err').textContent=e; wrap.querySelector('.err').hidden=!e;
         if(isSet) nset++; if(e) nbad++;
+        if(isSet&&!e) rec.push([f.label.replace(/ \(.*\)$/,''),DEF[f.k],raw.trim()]);
       });
-      var tag=box.querySelector('.tag'); tag.hidden=!nset&&!nbad; tag.textContent=nbad?'Needs fixing':'Changed'; tag.className='tag'+(nbad?' bad':'');
+      var tag=box.querySelector('.tag'); tag.hidden=!nbad; tag.textContent='Needs fixing'; tag.className='tag bad';
+      var cb=box.querySelector('.chg'); if(cb){ cb.hidden=!rec.length; cb.querySelector('.chg-b').textContent=rec.length+(rec.length===1?' change':' changes')+' from the original';
+        var pop=cb.querySelector('.chg-pop'); pop.textContent=''; rec.forEach(function(r){ var li=d.createElement('li'),b=d.createElement('b'),s=d.createElement('span'); b.textContent=r[0]; s.textContent=r[1]?'Was: '+r[1]:'Was empty'; li.appendChild(b); li.appendChild(s); pop.appendChild(li); }); }
       box.querySelector('.undo').hidden=!nset&&!nbad;
       var now2='';
       if(g.id==='welcome') now2=('welcomeVideo' in cleanSite(cur.site))?'Your video':'Original video';
@@ -474,7 +484,7 @@
     renderEvents();
     var wv=videoId(eff('welcomeVideo')); $('wv-thumb').hidden=!wv;
     if(wv){ $('wv-img').src='https://i.ytimg.com/vi/'+wv+'/hqdefault.jpg'; $('wv-open').href='https://www.youtube.com/watch?v='+wv; }
-    $('site-dot').hidden=!changed&&!errs;
+    $('site-dot').hidden=!errs;
     // publish
     var ch=dirty(), bad=(!!u&&!id)||errs>0;
     $('publish').disabled=!ch||bad;
@@ -552,7 +562,7 @@
       h+=(open?'</div>':'');
       if(g.id==='welcome') h+='<div class="thumb" id="wv-thumb" hidden><img id="wv-img" alt="Thumbnail of the welcome video"><div><b>The home page shows this video and its thumbnail.</b><a class="txt" id="wv-open" target="_blank" rel="noopener">Check it on YouTube</a></div></div>';
       if(g.note) h+='<p class="caution">'+g.note+'</p>';
-      h+='<div class="undo" hidden><button class="txt" type="button">Reset this section</button></div></div>';
+      h+='<div class="undo" hidden><button class="txt" type="button">Reset this section</button><span class="chg" hidden><button class="chg-b" type="button" aria-describedby="chg-'+g.id+'"></button><ul class="chg-pop" id="chg-'+g.id+'" role="tooltip"></ul></span></div></div>';
       el.innerHTML=h; box.appendChild(el);
       g.fields.forEach(function(f){
         if(!f.k) return;
@@ -649,7 +659,7 @@
   });
   window.addEventListener('beforeunload',function(e){ if(cfg&&!$('panel').hidden&&dirty()){e.preventDefault();e.returnValue='';} });
 
-  var ME=window.Team.guard('../team/',true); if(!ME) return; window.Team.head(ME,'../team/');
+  var ME=window.Team.guard('../team/',true); if(!ME) return; window.Team.head(ME,'../team/','site');
   if(cfg&&cfg.token){
     enter().catch(function(e){ show('setup'); $('owner').value=cfg.owner||''; $('repo').value=cfg.repo||''; $('branch').value=cfg.branch||'main'; var st=$('setup-state'); st.textContent=e.message; st.className='state bad'; });
   } else look();

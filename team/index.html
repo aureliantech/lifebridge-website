@@ -9,6 +9,7 @@
 <link rel="icon" type="image/jpeg" href="../favicon.jpg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/team.css">
 <style>
 body{background:var(--mist);min-height:100vh;margin:0}
 .a-head{background:var(--ink);color:#fff}.a-head .wrap{display:flex;align-items:center;gap:20px;height:64px}.a-head .brand{margin-right:auto}.a-head .brand b{color:#fff}.a-head .brand span span{color:rgba(255,255,255,.7)}.a-head .brand img{background:#fff;border-radius:50%}
@@ -97,8 +98,7 @@ body{background:var(--mist);min-height:100vh;margin:0}
 <body>
 <header class="a-head"><div class="wrap">
   <a class="brand" href="./" aria-label="LifeBridge team, home"><img src="../assets/img/logo.png" width="40" height="40" alt=""><span><b>LifeBridge</b><span>Team</span></span></a>
-  <span class="me" id="me" hidden></span>
-  <button class="q" type="button" id="out" hidden>Sign out</button>
+  <nav class="t-nav" id="tnav" aria-label="Team pages" hidden></nav><span class="sp"></span><div class="t-ac" id="tac" hidden></div>
 </div></header>
 <main class="a-main"><div class="wrap">
 <section id="v-signin" hidden><h1>LifeBridge team</h1><p class="sub">For admins and volunteers. Enter your email and we&rsquo;ll send you a link to sign in.</p>
@@ -143,7 +143,7 @@ body{background:var(--mist);min-height:100vh;margin:0}
     me=T.me();
     if(!me){show(pending?'sent':'signin');return}
     if(me.role!=='admin'){location.replace('../volunteer/');return}
-    T.head(me,'./'); $('hello').textContent='Hello, '+T.first(me)+'.'; list(); var nd=T.dueCount(); $('hub-count').textContent=nd?(nd+(nd===1?' thing is due':' things are due')):'All caught up'; $('hub-tasks').classList.toggle('due',nd>0); show(location.hash==='#people'?'people':'hub');
+    T.head(me,'./',location.hash==='#people'?'people':''); $('hello').textContent='Hello, '+T.first(me)+'.'; list(); var nd=T.dueCount(); $('hub-count').textContent=nd?(nd+(nd===1?' thing is due':' things are due')):'All caught up'; $('hub-tasks').classList.toggle('due',nd>0); show(location.hash==='#people'?'people':'hub');
   }
   $('f-in').addEventListener('submit',function(e){e.preventDefault();pending=$('em').value.trim();$('sent-to').textContent=pending;$('in-err').hidden=true;show('sent')});
   $('magic').addEventListener('click',function(){if(!T.find(pending)){$('in-err').hidden=false;return} T.signIn(pending);pending='';route()});
