@@ -21,7 +21,14 @@
   .a-main{padding:clamp(28px,4vw,56px) 0 140px}
   .a-main h1{font-size:clamp(32px,4vw,52px)}
   .a-main .sub{margin-top:12px;color:var(--ink-2);max-width:40em}
-  .agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:clamp(24px,3vw,40px);align-items:start}
+  .agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:clamp(24px,3vw,40px);align-items:stretch}
+  .agrid > .acard{display:flex;flex-direction:column}.agrid .acol{grid-template-rows:auto 1fr}#events-slot{display:flex}#events-slot > .acard{flex:1}
+  .find{margin-top:auto;padding-top:22px}.find label.f{margin-top:0}
+  .find-row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:center}
+  .find-msg{font-size:14.5px;color:var(--ink-2)}.find-msg.ok{color:#17663C;font-weight:600}
+  .sundays li.flash{animation:flash 1.6s ease-out}@keyframes flash{0%,40%{background:#FFF1C9}100%{background:none}}
+  @media (max-width:520px){.find-row{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.sundays li.flash{animation:none}}
   @media (max-width:860px){.agrid{grid-template-columns:1fr}}
   .acard{background:#fff;border-radius:14px;padding:clamp(20px,2.6vw,32px);box-shadow:0 1px 0 var(--rule)}
   .acard h2{font-size:26px}
@@ -221,6 +228,7 @@
         <h2>Upcoming services</h2>
         <p class="hint">Every Sunday is on unless you switch it off. Choose Change only if a service moves to another day or time.</p>
         <ol class="sundays" id="sundays"></ol>
+        <div class="find"><label class="f" for="find">Find another Sunday</label><div class="find-row"><input type="date" id="find"><p class="find-msg" id="find-msg" role="status">Pick a date later in the year to switch that Sunday off or move it.</p></div></div>
       </div>
     </div>
     </div>
@@ -342,7 +350,14 @@
     return t;
   }
   var weeks=[];
-  function setWeeks(){var f=firstSunday();weeks=[];for(var i=0;i<8;i++)weeks.push(new Date(f.getTime()+i*7*DAY))}
+  var extra=[];   // Sundays beyond the next eight that someone looked up this visit
+  function setWeeks(){
+    var f=firstSunday(); weeks=[]; for(var i=0;i<8;i++) weeks.push(new Date(f.getTime()+i*7*DAY));
+    var last=ymd(weeks[7]), b=base();
+    Object.keys(cur.weeks||{}).concat(extra).filter(function(k,i,a){return /^\d{4}-\d\d-\d\d$/.test(k)&&k>last&&a.indexOf(k)===i}).sort().forEach(function(k){
+      var m=k.split('-'), t=new Date(Date.UTC(+m[0],+m[1]-1,+m[2],+b.slice(0,2)+5,+b.slice(3),0)); if(pan(t).getUTCDay()===0) weeks.push(t);
+    });
+  }
   var TIMES=[]; (function(){for(var m=6*60;m<=21*60;m+=30)TIMES.push(z(Math.floor(m/60))+':'+z(m%60))})();
 
   function tidy(n){return String(n||'').replace(/\s+/g,' ').trim().slice(0,NOTE)}
@@ -597,7 +612,7 @@
         '<div class="seg" role="radiogroup"><label><input type="radio" name="m'+i+'" value="on"><span>On</span></label><label><input type="radio" name="m'+i+'" value="off"><span>Off</span></label><label><input type="radio" name="m'+i+'" value="chg"><span>Change</span></label></div></div>'+
         '<div class="more" hidden><p class="past" hidden>That day and time have already passed, so the site skips to the next service.</p><div class="chgbox"><div><label for="d'+i+'">Day</label><select class="day" id="d'+i+'">'+days+'</select></div><div><label for="t'+i+'">Start time</label><select class="time" id="t'+i+'">'+times+'</select></div></div>'+
         '<div class="notebox"><div class="row"><label for="n'+i+'">Note for visitors, if you want one</label><span class="cnt"></span></div><input class="note" id="n'+i+'" type="text" maxlength="'+NOTE+'" autocomplete="off" placeholder="One short sentence"><p class="when"></p></div></div>';
-      li.querySelector('b').textContent=long(sun);
+      li.querySelector('b').textContent=long(sun)+(i>7?', '+pan(sun).getUTCFullYear():''); li.setAttribute('data-k',k);
       li.querySelector('.seg').setAttribute('aria-label','Service on '+long(sun));
       function get(){return cur.weeks[k]||(cur.weeks[k]={})}
       [].forEach.call(li.querySelectorAll('.seg input'),function(r){r.addEventListener('change',function(){
@@ -635,6 +650,18 @@
     return load().then(function(){ setWeeks(); build(); buildGroups(); status('No changes yet.'); render(); });
   }
 
+  // Find another Sunday: any date snaps to the Sunday on or after it, and that Sunday joins the list.
+  $('find').addEventListener('change',function(){
+    var v=$('find').value, msg=$('find-msg'); if(!/^\d{4}-\d\d-\d\d$/.test(v)) return;
+    var m=v.split('-'), dt=new Date(Date.UTC(+m[0],+m[1]-1,+m[2],12)); dt=new Date(dt.getTime()+((7-dt.getUTCDay())%7)*DAY);
+    var k=dt.getUTCFullYear()+'-'+z(dt.getUTCMonth()+1)+'-'+z(dt.getUTCDate()), name=DOW[0]+', '+MON[dt.getUTCMonth()]+' '+dt.getUTCDate();
+    $('find').value='';
+    if(k<ymd(weeks[0])){ msg.textContent='That Sunday has already passed.'; msg.className='find-msg'; return; }
+    var had=weeks.some(function(w){return ymd(w)===k});
+    if(!had){ extra.push(k); setWeeks(); build(); render(); }
+    msg.textContent=(had?name+' is already in the list.':'Added '+name+'. Switch it off or change it above.'); msg.className='find-msg ok';
+    var li=$('sundays').querySelector('li[data-k="'+k+'"]'); if(li){ li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); li.scrollIntoView({block:'nearest',behavior:'smooth'}); var r=li.querySelector('.seg input:checked')||li.querySelector('.seg input'); if(r) r.focus({preventScroll:true}); }
+  });
   $('tab-week').addEventListener('click',function(){tab('week')});
   $('tab-site').addEventListener('click',function(){tab('site')});
   $('msg').addEventListener('input',function(){cur.latestMessage=$('msg').value;render()});
