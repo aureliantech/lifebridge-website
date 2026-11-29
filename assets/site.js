@@ -68,6 +68,7 @@
     if(!s) return;
     $$('[data-count]').forEach(function(e){e.textContent=away(s.t-now)});
     $$('[data-date]').forEach(function(e){e.textContent=long(s.t)});
+    $$('[data-dshort]').forEach(function(e){var p=pan(s.t);e.textContent=DW[p.getUTCDay()]+', '+MO[p.getUTCMonth()]+' '+p.getUTCDate()});
     $$('[data-time]').forEach(function(e){e.textContent=clock(s.t)});
     $$('[data-day]').forEach(function(e){e.textContent=DOW[pan(s.t).getUTCDay()]});
     $$('[data-skip]').forEach(function(e){
