@@ -3,7 +3,8 @@
   "weeks": {},
   "site": {
     "ev1.date": "2026-12-24",
-    "ev1.note": "See you there",
+    "ev1.link": "https://lifebridge-website.vercel.app/",
+    "ev1.note": "See you there!",
     "ev1.pic": "candle",
     "ev1.place": "LifeBridge Church",
     "ev1.time": "3:00PM",
